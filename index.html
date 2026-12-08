@@ -262,21 +262,22 @@ button,input{font-weight:500;font-size:11px;letter-spacing:.3em}
 .fithead h2{font-size:clamp(46px,7vw,92px);font-style:italic;text-transform:none;line-height:1;padding-bottom:.05em}
 .fithead p{margin:8px 0 0;color:var(--dim)}
 .mirror{position:relative;width:min(100%,440px,max(240px,calc((100svh - 330px)*.8)));justify-self:end;aspect-ratio:4/5;background:#070707;border:1px solid rgba(255,255,255,.14);outline:1px solid rgba(255,255,255,.22);outline-offset:7px;overflow:hidden}
-.mirror img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .8s}
-.mirror img.on{opacity:1}
+#beforeImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .8s}
+#beforeImg.on{opacity:1}
+.mirror{touch-action:none;user-select:none;-webkit-user-select:none}
+.layers{position:absolute;inset:0;overflow:hidden}
+.mirror:not(.has) .layers{pointer-events:none}
+.layer{position:absolute;translate:-50% -50%;max-width:none;cursor:grab;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));-webkit-user-drag:none;user-select:none}
+.layer.active{outline:1px dashed rgba(235,235,235,.85);outline-offset:4px}
+.layer:active{cursor:grabbing}
+.slider{display:grid;grid-template-columns:56px 1fr;align-items:center;gap:12px;color:var(--dim)}
+.slider input{accent-color:#d9d9d9;width:100%}
+#adjust[aria-disabled=true]{opacity:.35;pointer-events:none}
+.piece .on-tag{position:absolute;left:4px;top:4px;padding:1px 5px;font:500 9px "Inter Tight",sans-serif;letter-spacing:.2em;background:var(--brushed);color:#000;display:none}
+.piece[aria-pressed=true] .on-tag{display:block}
 .mirror .empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;color:var(--dim);cursor:pointer}
 .mirror .empty svg{width:54px;opacity:.6}
 .mirror .empty b{font:italic 400 22px var(--serif);color:#d8d8d8}
-.mirror .scan{position:absolute;inset:0;display:none;place-content:center;text-align:center;background:rgba(0,0,0,.55);gap:10px}
-.mirror.busy .scan{display:grid}
-.mirror .scan::before{content:"";position:absolute;left:0;right:0;height:30%;background:linear-gradient(180deg,transparent,rgba(255,255,255,.18),transparent);animation:scan 2.2s ease-in-out infinite}
-@keyframes scan{0%{top:-30%}100%{top:100%}}
-.mirror .scan b{position:relative;font:italic 400 28px var(--serif);color:#eee}
-.mirror .scan span{position:relative;color:#aaa}
-.compare{position:absolute;left:50%;bottom:12px;translate:-50% 0;display:none;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.6);backdrop-filter:blur(6px)}
-.mirror.done .compare{display:flex}
-.compare button{min-height:36px;padding:0 14px;background:none;border:0;color:#999}
-.compare button[aria-pressed=true]{background:var(--brushed);color:#0b0b0b}
 .fitside{display:grid;gap:22px;align-content:start;max-width:440px}
 .step{display:grid;gap:10px}
 .step>p{margin:0;color:var(--dim)}
@@ -284,8 +285,8 @@ button,input{font-weight:500;font-size:11px;letter-spacing:.3em}
 .ghost-btn{min-height:46px;padding:0 18px;background:none;border:1px solid rgba(255,255,255,.3);justify-self:start}
 .ghost-btn:hover{border-color:#fff}
 .pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}
-.piece{position:relative;padding:0;background:#f2f2f0;border:0;aspect-ratio:4/5;overflow:hidden;outline:1px solid rgba(255,255,255,.15);outline-offset:3px;opacity:.55;transition:opacity .3s}
-.piece img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.piece{position:relative;padding:0;background:radial-gradient(circle at 50% 40%,#3a3a3c,#141416);border:0;aspect-ratio:4/5;overflow:hidden;outline:1px solid rgba(255,255,255,.15);outline-offset:3px;opacity:.55;transition:opacity .3s}
+.piece img{width:100%;height:100%;object-fit:contain;padding:6px;display:block}
 .piece[aria-pressed=true]{opacity:1;outline:1px solid #eee}
 .piece:hover{opacity:.9}
 .picked{margin:0;font:italic 400 20px/1.2 var(--serif);color:#e6e6e6;min-height:1.2em}
@@ -385,7 +386,7 @@ button,input{font-weight:500;font-size:11px;letter-spacing:.3em}
 
 <section class="stage fitting" id="fitting" hidden>
   <div class="fitwrap">
-    <div class="fithead"><h2 class="huge">Fitting room</h2><p class="small">Private fitting // see each look on you</p></div>
+    <div class="fithead"><h2 class="huge">Fitting room</h2><p class="small">Private fitting // style each look on you</p></div>
     <div class="mirror" id="mirror">
       <label class="empty" for="myPhoto">
         <svg viewBox="0 0 60 60" fill="none" stroke="#ddd" stroke-width="1.2"><rect x="6" y="14" width="48" height="38" rx="3"/><circle cx="30" cy="33" r="10"/><path d="M21 14l4-6h10l4 6"/></svg>
@@ -393,21 +394,22 @@ button,input{font-weight:500;font-size:11px;letter-spacing:.3em}
         <span class="small">Full body, facing the camera, good light</span>
       </label>
       <img id="beforeImg" alt="Your photo">
-      <img id="afterImg" alt="You wearing the chosen piece">
-      <div class="scan" aria-live="polite"><b>Fitting…</b><span class="small" id="scanTime">About 20 seconds</span></div>
-      <div class="compare"><button id="showBefore" aria-pressed="false">Before</button><button id="showAfter" aria-pressed="true">After</button></div>
+      <div class="layers" id="layers"></div>
     </div>
     <div class="fitside">
       <div class="step"><p class="small">01 // Your photo</p>
         <input type="file" id="myPhoto" accept="image/*" hidden>
         <button class="ghost-btn" id="pickPhoto">Upload photo</button></div>
-      <div class="step"><p class="small">02 // Choose a look</p>
+      <div class="step"><p class="small">02 // Put on <em>tap to wear, tap again to take off</em></p>
         <div class="pieces" id="pieces"></div>
         <p class="picked" id="picked"></p></div>
-      <div class="step"><p class="small">03 // Fit</p>
-        <div class="fitacts"><button class="btn" id="tryOn" disabled>Try it on</button><a class="link small" id="saveFit" target="_blank" rel="noopener" hidden>Open image ↗</a></div>
+      <div class="step" id="adjust"><p class="small">03 // Adjust <em>drag it on the photo, pinch to resize</em></p>
+        <label class="slider small">Size <input type="range" id="szR" min="4" max="120" step="1"></label>
+        <label class="slider small">Turn <input type="range" id="rotR" min="-60" max="60" step="1"></label>
+        <div class="fitacts"><button class="ghost-btn" id="flipB">Flip</button><button class="ghost-btn" id="offB">Take off</button><button class="ghost-btn" id="resetB">Reset</button></div></div>
+      <div class="step"><div class="fitacts"><button class="btn" id="saveFit" disabled>Save my look</button></div>
         <p class="fitmsg" id="fitMsg" aria-live="polite"></p></div>
-      <p class="fitnote">Your photo is sent to FASHN, the AI fitting service, only to make the picture. It is not saved on this page.</p>
+      <p class="fitnote">Everything happens on your phone. Your photo is never uploaded anywhere.</p>
       <button class="link" id="backFinale" style="justify-self:start;padding:0">← Back to finale</button>
     </div>
   </div>
@@ -606,94 +608,91 @@ document.addEventListener("keydown", e => {
   else if (!look.hidden && e.key === "ArrowRight" && look.classList.contains("landed")) $("#nextLook").click();
 });
 
-/* fitting room (FASHN virtual try-on) */
-const KEY = String(C.fashnKey || "").trim();
-const FITQ = ["fast", "balanced", "quality"].includes(C.fitQuality) ? C.fitQuality : "balanced";
-const FIT = GIFTS.map((g, i) => ({ g, i, src: typeof g.tryon === "string" ? g.tryon : g.imgs[0] })).filter(x => x.src && x.g.tryon !== false);
-const fitting = $("#fitting"), mirror = $("#mirror"), beforeImg = $("#beforeImg"), afterImg = $("#afterImg");
-let myPhoto = null, pick = 0, fitBusy = false;
-const results = {};
-$("#pieces").innerHTML = FIT.map((x, k) => `<button class="piece" aria-pressed="${k ? "false" : "true"}" aria-label="${esc(x.g.name + " " + x.g.item)}" data-k="${k}"><img src="${esc(x.src)}" alt=""></button>`).join("");
+/* fitting room: free mirror try-on, everything stays in the browser */
+const FIT = GIFTS.map((g, i) => ({ g, i, f: g.fit })).filter(x => x.f && x.f.img);
+const fitting = $("#fitting"), mirror = $("#mirror"), beforeImg = $("#beforeImg"), layersEl = $("#layers");
+let myPhoto = null, active = -1;
+const worn = {};   // k -> {x, y, w, r, flip, el}
+$("#pieces").innerHTML = FIT.map((x, k) => `<button class="piece" aria-pressed="false" aria-label="${esc(x.g.item)}" data-k="${k}"><img src="${esc(x.f.img)}" alt=""><span class="on-tag">On</span></button>`).join("");
 const fitMsg = t => { $("#fitMsg").textContent = t; };
-const view = which => {
-  beforeImg.classList.toggle("on", which === "before"); afterImg.classList.toggle("on", which === "after");
-  $("#showBefore").setAttribute("aria-pressed", which === "before"); $("#showAfter").setAttribute("aria-pressed", which === "after");
+const place = k => { const L = worn[k]; if (!L) return;
+  L.el.style.left = L.x * 100 + "%"; L.el.style.top = L.y * 100 + "%"; L.el.style.width = L.w * 100 + "%";
+  L.el.style.transform = `rotate(${L.r}deg) scaleX(${L.flip ? -1 : 1})`; };
+const sync = () => {
+  [...$("#pieces").children].forEach(b => b.setAttribute("aria-pressed", !!worn[b.dataset.k]));
+  Object.entries(worn).forEach(([k, L]) => L.el.classList.toggle("active", +k === active));
+  const L = worn[active];
+  $("#adjust").setAttribute("aria-disabled", !L);
+  if (L) { $("#szR").value = Math.round(L.w * 100); $("#rotR").value = Math.round(L.r); }
+  $("#picked").textContent = L ? `${FIT[active].g.item} — ${FIT[active].g.name}` : (Object.keys(worn).length ? "" : "");
+  $("#saveFit").disabled = !myPhoto || !Object.keys(worn).length;
 };
-const refresh = () => {
-  const x = FIT[pick];
-  $("#picked").textContent = x ? `${x.g.item} — ${x.g.name}` : "";
-  $("#tryOn").disabled = fitBusy || !myPhoto || !x;
-  $("#tryOn").textContent = results[pick] ? "Try again" : "Try it on";
-  const r = results[pick];
-  mirror.classList.toggle("done", !!r);
-  if (r) { afterImg.src = r; view("after"); $("#saveFit").href = r; $("#saveFit").hidden = false; }
-  else { view(myPhoto ? "before" : ""); $("#saveFit").hidden = true; }
+const reset = k => { const f = FIT[k].f, L = worn[k]; Object.assign(L, { x: f.x ?? .5, y: f.y ?? .45, w: f.w ?? .4, r: 0, flip: false }); place(k); };
+const wear = k => {
+  if (worn[k]) { if (active !== k) { active = k; sync(); return; } worn[k].el.remove(); delete worn[k]; active = +(Object.keys(worn).pop() ?? -1); sync(); return; }
+  const el = document.createElement("img"); el.className = "layer"; el.src = FIT[k].f.img; el.alt = FIT[k].g.item; el.draggable = false;
+  el.style.zIndex = FIT[k].f.z || k + 1; el.dataset.k = k;
+  layersEl.appendChild(el); worn[k] = { el }; reset(k); active = k; sync();
+  fitMsg(myPhoto ? "" : "Upload your photo to see it on you.");
 };
-$("#pieces").addEventListener("click", e => { const b = e.target.closest(".piece"); if (!b || fitBusy) return;
-  pick = +b.dataset.k; [...$("#pieces").children].forEach(c => c.setAttribute("aria-pressed", c === b)); fitMsg(""); refresh(); });
+$("#pieces").addEventListener("click", e => { const b = e.target.closest(".piece"); if (b) wear(+b.dataset.k); });
+$("#szR").oninput = e => { const L = worn[active]; if (L) { L.w = e.target.value / 100; place(active); } };
+$("#rotR").oninput = e => { const L = worn[active]; if (L) { L.r = +e.target.value; place(active); } };
+$("#flipB").onclick = () => { const L = worn[active]; if (L) { L.flip = !L.flip; place(active); } };
+$("#offB").onclick = () => { if (worn[active]) { worn[active].el.remove(); delete worn[active]; active = +(Object.keys(worn).pop() ?? -1); sync(); } };
+$("#resetB").onclick = () => { if (worn[active]) reset(active); };
+/* drag + pinch */
+const pts = new Map(); let g0 = null;
+const rel = e => { const r = mirror.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, W: r.width }; };
+const gesture = () => { const [a, b] = [...pts.values()]; return { d: Math.hypot((a.x - b.x) * a.W, (a.y - b.y) * a.W * 1.25), ang: Math.atan2((b.y - a.y) * 1.25, b.x - a.x) * 180 / Math.PI }; };
+layersEl.addEventListener("pointerdown", e => {
+  const t = e.target.closest(".layer");
+  if (t && pts.size === 0) { active = +t.dataset.k; sync(); }
+  const L = worn[active]; if (!L) return;
+  e.preventDefault(); layersEl.setPointerCapture(e.pointerId); pts.set(e.pointerId, rel(e));
+  if (pts.size === 1) { const p = rel(e); g0 = { mode: "drag", px: p.x, py: p.y, x: L.x, y: L.y }; }
+  if (pts.size === 2) { const g = gesture(); g0 = { mode: "pinch", d: g.d, ang: g.ang, w: L.w, r: L.r }; }
+});
+layersEl.addEventListener("pointermove", e => {
+  if (!pts.has(e.pointerId) || !g0) return; pts.set(e.pointerId, rel(e)); const L = worn[active]; if (!L) return;
+  if (g0.mode === "drag" && pts.size === 1) { const p = rel(e); L.x = Math.min(1, Math.max(0, g0.x + p.x - g0.px)); L.y = Math.min(1, Math.max(0, g0.y + p.y - g0.py)); }
+  if (g0.mode === "pinch" && pts.size === 2) { const g = gesture(); L.w = Math.min(1.2, Math.max(.04, g0.w * g.d / g0.d)); L.r = Math.max(-60, Math.min(60, g0.r + g.ang - g0.ang)); }
+  place(active); sync();
+});
+const lift = e => { pts.delete(e.pointerId); if (pts.size === 1) { const p = [...pts.values()][0], L = worn[active]; g0 = L && { mode: "drag", px: p.x, py: p.y, x: L.x, y: L.y }; } if (!pts.size) g0 = null; };
+layersEl.addEventListener("pointerup", lift); layersEl.addEventListener("pointercancel", lift);
+mirror.addEventListener("wheel", e => { const L = worn[active]; if (!L || !myPhoto) return; e.preventDefault(); L.w = Math.min(1.2, Math.max(.04, L.w * (e.deltaY < 0 ? 1.05 : .95))); place(active); sync(); }, { passive: false });
+/* photo */
 $("#pickPhoto").onclick = () => $("#myPhoto").click();
 mirror.querySelector(".empty").addEventListener("click", e => { e.preventDefault(); $("#myPhoto").click(); });
-const toJPEG = (src, max) => new Promise((res, rej) => {
-  const im = new Image();
-  im.onload = () => { try {
-    const s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
-    c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
-    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
-    res(c.toDataURL("image/jpeg", .9)); } catch (err) { rej(new Error("local")); } };
-  im.onerror = () => rej(new Error("That photo couldn't be opened. Try a JPG or PNG."));
-  im.src = src;
-});
-$("#myPhoto").addEventListener("change", async e => {
+$("#myPhoto").addEventListener("change", e => {
   const f = e.target.files[0]; if (!f) return;
-  const url = URL.createObjectURL(f);
-  try { myPhoto = await toJPEG(url, 1600); } catch (err) { fitMsg(err.message === "local" ? "That photo couldn't be read." : err.message); return; }
-  finally { URL.revokeObjectURL(url); }
-  beforeImg.src = myPhoto; mirror.querySelector(".empty").hidden = true;
-  for (const k in results) delete results[k];
-  $("#pickPhoto").textContent = "Change photo"; fitMsg(""); refresh();
+  if (myPhoto) URL.revokeObjectURL(myPhoto);
+  myPhoto = URL.createObjectURL(f);
+  beforeImg.onload = () => { beforeImg.classList.add("on"); mirror.classList.add("has"); mirror.querySelector(".empty").hidden = true; fitMsg(Object.keys(worn).length ? "" : "Now tap a piece to put it on."); sync(); };
+  beforeImg.onerror = () => fitMsg("That photo couldn't be opened. Try a JPG or PNG.");
+  beforeImg.src = myPhoto; $("#pickPhoto").textContent = "Change photo";
 });
-$("#showBefore").onclick = () => view("before");
-$("#showAfter").onclick = () => view("after");
-const fashn = async (path, body) => {
-  const r = await fetch("https://api.fashn.ai/v1/" + path, { method: body ? "POST" : "GET",
-    headers: { "Authorization": "Bearer " + KEY, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
-  const j = await r.json().catch(() => ({}));
-  if (r.status === 401) throw new Error("The fitting room key isn't working. Check fashnKey in gifts.js.");
-  if (!r.ok) throw new Error(j.message || j.error || `Fitting service error (${r.status}).`);
-  return j;
-};
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-$("#tryOn").onclick = async () => {
-  if (fitBusy || !myPhoto) return;
-  if (!KEY) { fitMsg("The fitting room isn't switched on yet: add the FASHN key in gifts.js."); return; }
-  const k = pick, x = FIT[k];
-  fitBusy = true; refresh(); fitMsg(""); mirror.classList.add("busy"); if (matchMedia("(max-width:760px)").matches) mirror.scrollIntoView({behavior: "smooth", block: "center"}); mirror.classList.remove("done"); view("before");
-  const t0 = Date.now(), tt = setInterval(() => { $("#scanTime").textContent = `${Math.round((Date.now() - t0) / 1000)} s`; }, 1000);
-  $("#scanTime").textContent = "About 20 seconds";
+/* save the look as a picture */
+const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+$("#saveFit").onclick = async () => {
   try {
-    let product;
-    try { product = await toJPEG(x.src, 1600); }
-    catch (err) { throw new Error("Open the online version of this page to use the fitting room."); }
-    const { id } = await fashn("run", { model_name: "tryon-max", inputs: { product_image: product, model_image: myPhoto, generation_mode: FITQ, output_format: "jpeg" } });
-    if (!id) throw new Error("The fitting service didn't start. Try again.");
-    let out = null;
-    for (let n = 0; n < 80 && !out; n++) {
-      await sleep(n < 3 ? 4000 : 2000);
-      const st = await fashn("status/" + id);
-      if (st.status === "completed") out = (st.output || [])[0];
-      else if (st.status === "failed") throw new Error((st.error && st.error.message) || "That fitting didn't work. Try a clearer full-body photo.");
-    }
-    if (!out) throw new Error("The fitting took too long. Try again.");
-    results[k] = out;
-    if (matchMedia("(max-width:760px)").matches) mirror.scrollIntoView({behavior: "smooth", block: "center"});
-    if (k === pick) fitMsg("Here you are."); else fitMsg(`${x.g.item} is ready.`);
-    flashes(3, true);
-  } catch (err) { fitMsg(err.message || "Something went wrong. Try again."); }
-  finally { clearInterval(tt); fitBusy = false; mirror.classList.remove("busy"); refresh(); }
+    const r = mirror.getBoundingClientRect(), S = 2, c = document.createElement("canvas"); c.width = Math.round(r.width * S); c.height = Math.round(r.height * S);
+    const x = c.getContext("2d"); x.fillStyle = "#070707"; x.fillRect(0, 0, c.width, c.height);
+    const ph = await loadImg(myPhoto), k = Math.min(c.width / ph.naturalWidth, c.height / ph.naturalHeight);
+    x.drawImage(ph, (c.width - ph.naturalWidth * k) / 2, (c.height - ph.naturalHeight * k) / 2, ph.naturalWidth * k, ph.naturalHeight * k);
+    const order = Object.keys(worn).map(Number).sort((a, b) => (FIT[a].f.z || a + 1) - (FIT[b].f.z || b + 1));
+    for (const k2 of order) { const L = worn[k2], im = await loadImg(FIT[k2].f.img), w = L.w * c.width, h = w * im.naturalHeight / im.naturalWidth;
+      x.save(); x.translate(L.x * c.width, L.y * c.height); x.rotate(L.r * Math.PI / 180); x.scale(L.flip ? -1 : 1, 1);
+      x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 10 * S; x.shadowOffsetY = 6 * S; x.drawImage(im, -w / 2, -h / 2, w, h); x.restore(); }
+    const blob = await new Promise(res => c.toBlob(res, "image/jpeg", .92));
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "my-look.jpg"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000); fitMsg("Saved. Check your downloads or photos.");
+  } catch (err) { fitMsg("Saving only works on the online version of this page. You can take a screenshot instead."); }
 };
-$("#toFit").onclick = () => { cut(); show(fitting); fitting.scrollTop = 0; refresh(); };
+$("#toFit").onclick = () => { cut(); show(fitting); fitting.scrollTop = 0; sync(); };
 $("#backFinale").onclick = () => { cut(); show(finale); };
-refresh();
+sync();
 $("#again").onclick = () => {
   opening = false; clearInterval(beat); beat = null; (guessT || []).forEach(clearTimeout); clearTimeout(autoT); guess.classList.remove("on", "ready", "phase2");
   box.classList.remove("open", "shake"); boxStage.classList.remove("on"); $("#hint").style.opacity = 1;

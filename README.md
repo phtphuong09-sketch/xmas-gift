@@ -82,19 +82,18 @@ It is signed with your `from` name automatically.
 - If you want a quote mark inside your text, write `\"`.
 - If the page goes blank after an edit, a comma or quote is usually missing.
 
-## Fitting room (AI try-on)
+## Fitting room (free)
 
-After the finale there is a **Fitting room →** button. They upload a full-body photo, pick a look and press **Try it on**. About 20 seconds later the AI (FASHN) shows them wearing it. They can switch Before / After and open the image to save it.
+After the finale there is a **Fitting room →** button. They upload a photo of themselves, tap pieces to put them on (several at once), drag them into place, pinch or use the sliders to resize and turn them, then **Save my look** to download the picture. It's free, and the photo never leaves their phone.
 
-To switch it on, paste your FASHN API key into `gifts.js`:
+Each piece's cut-out and starting position is set in `gifts.js`:
 ```js
-fashnKey: "fa-xxxxxxxx",
-fitQuality: "balanced",   // "fast" = 1 credit, "balanced" = 2, "quality" = 3 per try
+fit: { img: "img/fit-top.webp", x: .5, y: .42, w: .4, z: 3 }
 ```
-- Get the key at app.fashn.ai → API. Top up credits there, because every try uses some. A failed try costs nothing.
-- ⚠️ The key sits in a public file, so anyone who opens `gifts.js` could copy it and use your credits. Only share the link with them, and delete or regenerate the key in FASHN after the gift is opened.
-- Want a different photo used for a piece? Add `tryon: "img/your-photo.webp"` to its block. Hide a piece from the fitting room with `tryon: false`.
-- The fitting room only works on the online version (GitHub Pages), not when you double-click `index.html`.
+- `img` is a cut-out with a see-through background (PNG or WEBP).
+- `x` / `y` is where its centre starts (0 = left/top, 1 = right/bottom), `w` its width compared with the photo, and `z` which piece sits on top (higher = in front).
+- Delete the `fit` line to leave a piece out of the fitting room.
+- New piece? Make a cut-out at a free background remover (e.g. remove.bg), put it in `img/` and add a `fit` line.
 
 ## Put it online with GitHub Pages (free)
 
