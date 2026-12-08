@@ -121,10 +121,10 @@ button{cursor:pointer}
 .boxstage .cap p{margin:10px 0 0;color:var(--dim)}
 .hint{position:absolute;left:0;right:0;top:78%;text-align:center;color:#cfcfcf;margin:0;transition:opacity .4s}
 .box{position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;cursor:pointer;transform:rotateX(-14deg) rotateY(-32deg);outline:none}
-.scene{opacity:0}.boxstage.on .scene{animation:fadein 1.4s ease-out .3s forwards}
+.scene{opacity:0}.boxstage.on .scene{animation:fadein 1.6s ease-out .2s forwards}
 @keyframes fadein{to{opacity:1}}
-.boxstage.on .box{animation:arrive 2s cubic-bezier(.2,.8,.2,1) .3s backwards,idle 8s ease-in-out 2.3s infinite}
-@keyframes arrive{0%{transform:rotateX(-14deg) rotateY(-32deg) translateZ(-900px) translateY(-60px)}100%{transform:rotateX(-14deg) rotateY(-32deg)}}
+.boxstage.on .box{animation:arrive 2.4s cubic-bezier(.16,.84,.3,1) .2s backwards,idle 8s ease-in-out 2.6s infinite}
+@keyframes arrive{0%{transform:translateY(-34px) translateZ(-620px) rotateX(-14deg) rotateY(-32deg)}100%{transform:translateY(0) translateZ(0) rotateX(-14deg) rotateY(-32deg)}}
 @keyframes idle{0%,100%{transform:rotateX(-14deg) rotateY(-32deg)}50%{transform:rotateX(-12deg) rotateY(-22deg) translateY(-6px)}}
 .f{position:absolute;left:0;top:0;width:var(--w);height:var(--h);backface-visibility:hidden;border:1px solid rgba(255,255,255,.14)}
 .f::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:9%;translate:-50% 0;background:var(--chrome)}
@@ -254,6 +254,20 @@ button,input{font-weight:500;font-size:11px;letter-spacing:.3em}
 @keyframes glint{0%,50%{background-position:-160% 0}100%{background-position:260% 0}}
 .f::after{z-index:2}
 .pool{background:radial-gradient(closest-side,rgba(255,255,255,.3),transparent)}
+
+/* smooth box opening */
+.scene .glow{position:absolute;left:50%;bottom:calc(var(--h)*.95);width:calc(var(--w)*2.6);aspect-ratio:1;translate:-50% 50%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(235,235,240,.4) 38%,rgba(200,200,210,.08) 70%,transparent);opacity:0;transform:scale(.25);transition:opacity 1s ease-out,transform 1.6s cubic-bezier(.2,.8,.2,1)}
+.boxstage.lit .glow{opacity:1;transform:scale(1)}
+.boxstage .cone{transition:opacity 1.2s ease}
+.boxstage.lit .cone{opacity:1.6;filter:brightness(1.8)}
+.boxstage .cap,.boxstage .runway,.boxstage .pool{transition:opacity 1s ease}
+.boxstage.zoom .cap,.boxstage.zoom .runway,.boxstage.zoom .pool{opacity:0}
+.boxstage .scene{transition:transform 1.5s cubic-bezier(.55,0,.2,1)}
+.boxstage.zoom .scene{transform:scale(1.7) translateY(-6%)}
+.bloom{position:fixed;inset:0;z-index:29;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 55%,#fafafa 0%,#d8d8dc 35%,#5a5a5e 75%,#111 100%)}
+.bloom.on{opacity:.96;transition:opacity 1s cubic-bezier(.5,0,.75,0)}
+.bloom.off{opacity:0;transition:opacity 1.4s cubic-bezier(.2,.6,.3,1)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.2s!important}}
 </style>
 </head>
@@ -308,6 +322,7 @@ button,input{font-weight:500;font-size:11px;letter-spacing:.3em}
         <svg class="bow b2" viewBox="0 0 200 90" aria-hidden="true"><use href="#bowShape"/></svg>
       </div>
     </div>
+    <div class="glow" aria-hidden="true"></div>
   </div>
   <p class="hint small" id="hint">Tap to open</p>
 </section>
@@ -341,6 +356,7 @@ button,input{font-weight:500;font-size:11px;letter-spacing:.3em}
   </div>
 </section>
 
+<div class="bloom" id="bloom" aria-hidden="true"></div>
 <div class="cut" id="cut" aria-hidden="true"></div>
 <div class="flick" aria-hidden="true"></div>
 <div class="vig" aria-hidden="true"></div>
@@ -479,19 +495,31 @@ $("#ticket").addEventListener("submit", e => {
 let guessT, autoT, guessAt = 0;
 const toBox = () => {
   if (guess.hidden || Date.now() < guessAt) return;
-  clearTimeout(autoT); cut();
+  clearTimeout(autoT);
   setTimeout(() => { show(boxStage); (guessT || []).forEach(clearTimeout); guess.classList.remove("on", "ready", "phase2"); boxStage.classList.add("on"); setTimeout(() => box.focus({preventScroll: true}), 2300); }, 250);
 };
 guess.addEventListener("click", toBox);
 
 let opening = false;
+const BASE = "rotateX(-14deg) rotateY(-32deg)";
+const bloom = $("#bloom");
 const openBox = () => {
   if (opening) return; opening = true;
   $("#hint").style.opacity = 0;
-  box.style.animation = "none"; void box.offsetWidth; box.style.animation = "";
-  box.classList.add("shake");
-  setTimeout(() => { box.classList.add("open"); flashes(1, false); }, 600);
-  setTimeout(() => { cut(); startBeat(); showLook(0); }, 1900);
+  // freeze the floating pose where it is, then ease it home: no jump
+  const now = getComputedStyle(box).transform;
+  box.style.animation = "none"; box.style.transform = now && now !== "none" ? now : BASE;
+  const A = (kf, o) => box.animate(kf, { fill: "forwards", ...o });
+  const settle = A([{ transform: box.style.transform }, { transform: BASE }], { duration: still ? 1 : 500, easing: "cubic-bezier(.4,0,.2,1)" });
+  settle.finished.then(() => {
+    box.style.transform = BASE;
+    const r = (z, y) => ({ transform: `${BASE} translateY(${y}px) rotateZ(${z}deg)` });
+    return A([r(0, 0), r(2.2, -2), r(-2.4, -1), r(1.8, -3), r(-1.2, -2), r(.6, -4), r(0, -6)], { duration: still ? 1 : 900, easing: "ease-in-out" }).finished;
+  }).then(() => {
+    box.classList.add("open"); boxStage.classList.add("lit"); flashes(1, false); whoosh();
+    setTimeout(() => { boxStage.classList.add("zoom"); bloom.className = "bloom on"; }, still ? 0 : 650);
+    setTimeout(() => { startBeat(); showLook(0); requestAnimationFrame(() => { bloom.className = "bloom off"; }); }, still ? 50 : 1750);
+  });
 };
 box.onclick = openBox;
 box.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openBox(); } };
@@ -535,7 +563,8 @@ document.addEventListener("keydown", e => {
 });
 $("#again").onclick = () => {
   opening = false; clearInterval(beat); beat = null; (guessT || []).forEach(clearTimeout); clearTimeout(autoT); guess.classList.remove("on", "ready", "phase2");
-  box.classList.remove("open", "shake"); boxStage.classList.remove("on"); $("#hint").style.opacity = 1;
+  box.getAnimations().forEach(a => a.cancel()); box.style.transform = ""; box.style.animation = ""; bloom.className = "bloom";
+  box.classList.remove("open", "shake"); boxStage.classList.remove("on", "lit", "zoom"); $("#hint").style.opacity = 1;
   $("#code").value = ""; $("#msg").textContent = ""; cut(); show(door);
 };
 }
