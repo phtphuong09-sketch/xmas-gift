@@ -82,19 +82,6 @@ It is signed with your `from` name automatically.
 - If you want a quote mark inside your text, write `\"`.
 - If the page goes blank after an edit, a comma or quote is usually missing.
 
-## Fitting room (free)
-
-After the finale there is a **Fitting room →** button. They upload a photo of themselves, tap pieces to put them on (several at once), drag them into place, pinch or use the sliders to resize and turn them, then **Save my look** to download the picture. It's free, and the photo never leaves their phone.
-
-Each piece's cut-out and starting position is set in `gifts.js`:
-```js
-fit: { img: "img/fit-top.webp", x: .5, y: .42, w: .4, z: 3 }
-```
-- `img` is a cut-out with a see-through background (PNG or WEBP).
-- `x` / `y` is where its centre starts (0 = left/top, 1 = right/bottom), `w` its width compared with the photo, and `z` which piece sits on top (higher = in front).
-- Delete the `fit` line to leave a piece out of the fitting room.
-- New piece? Make a cut-out at a free background remover (e.g. remove.bg), put it in `img/` and add a `fit` line.
-
 ## Put it online with GitHub Pages (free)
 
 1. Create a new repository on github.com, e.g. `gift`. Set it to **Public**, because Pages on a free account needs that.
