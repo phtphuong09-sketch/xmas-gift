@@ -674,6 +674,8 @@ $("#myPhoto").addEventListener("change", e => {
   beforeImg.src = myPhoto; $("#pickPhoto").textContent = "Change photo";
 });
 /* save the look as a picture */
+let dlNS = null;   // inside the Claude viewer, saving goes through its downloads permission; on GitHub Pages a normal download is used
+if (window.claude && typeof window.claude.use === "function") window.claude.use("downloads").then(d => { dlNS = d; }).catch(() => {});
 const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
 $("#saveFit").onclick = async () => {
   try {
@@ -686,6 +688,11 @@ $("#saveFit").onclick = async () => {
       x.save(); x.translate(L.x * c.width, L.y * c.height); x.rotate(L.r * Math.PI / 180); x.scale(L.flip ? -1 : 1, 1);
       x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 10 * S; x.shadowOffsetY = 6 * S; x.drawImage(im, -w / 2, -h / 2, w, h); x.restore(); }
     const blob = await new Promise(res => c.toBlob(res, "image/jpeg", .92));
+    if (dlNS) {
+      try { await dlNS.save({ filename: "my-look.jpg", data: blob }); fitMsg("Saved. Check your downloads or photos."); }
+      catch (e2) { fitMsg(e2 && e2.code === "declined" ? "" : "Couldn't save here. Take a screenshot instead."); }
+      return;
+    }
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "my-look.jpg"; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000); fitMsg("Saved. Check your downloads or photos.");
   } catch (err) { fitMsg("Saving only works on the online version of this page. You can take a screenshot instead."); }
