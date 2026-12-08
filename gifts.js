@@ -16,6 +16,12 @@ window.GIFT_CONFIG = {
   // One block { ... } per present, shown in this order.
   gifts: [
     {
+      name: "Rick Owens",
+      item: "Diamond cut-out vest",
+      note: "Black wool diamonds, open in all the right places. Wear it and think of me.",
+      photos: ["img/vest-front.webp", "img/vest-side.webp", "img/vest-back.webp", "img/vest-full.webp"]
+    },
+    {
       name: "Rick Owens",                      // brand
       item: "Kiss heel boots",                 // what it is
       note: "Glass heels and a grilled toe. Walk in like you own the dark.",
@@ -33,12 +39,6 @@ window.GIFT_CONFIG = {
       item: "Drawstring shorts",
       note: "Raw edges, deep black. For the summer days I can't be there.",
       photos: ["img/shorts-front.webp", "img/shorts-back.webp"]
-    },
-    {
-      name: "Rick Owens",
-      item: "Diamond cut-out vest",
-      note: "Black wool diamonds, open in all the right places. Wear it and think of me.",
-      photos: ["img/vest-front.webp", "img/vest-side.webp", "img/vest-back.webp", "img/vest-full.webp"]
     },
     {
       name: "Cartier",
